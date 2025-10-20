@@ -1,0 +1,19 @@
+{
+    "users": [
+        {
+            "username": "nr0510",
+            "password": "nr05",
+            "role": "admin",
+            "last_login": "2025-10-20 00:34:05"
+        },
+        {
+            "username": "nr05",
+            "password": "nr0512",
+            "role": "user",
+            "last_login": "2025-10-20 20:38:06"
+        }
+    ],
+    "shifts": {
+        "nr05": []
+    }
+}

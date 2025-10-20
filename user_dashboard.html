@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Дашборд Пользователя | Time Tracker Pro</title>
+    <style>
+        :root {
+            --main-bg: #f8f8fb; 
+            --card-bg: #ffffff;
+            --text-color: #333;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            --border-radius: 8px;
+            --color-red: #ea5455;
+            --color-orange: #ff9f43;
+            --color-blue: #00cfea;
+            --color-purple: #7367f0;
+            --color-green: #28c76f;
+        }
+
+        body {
+            background-color: var(--main-bg);
+            font-family: 'Arial', sans-serif;
+            padding: 20px;
+            color: var(--text-color);
+            margin: 0;
+        }
+
+        .main-wrapper {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+        
+        .card {
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+        
+        h1 {
+            color: var(--color-purple);
+            font-weight: 600;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        h3 {
+            color: var(--text-color);
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+        
+        .btn {
+            border: none;
+            padding: 10px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            font-weight: 500;
+            white-space: nowrap;
+            color: white;
+        }
+        .btn-primary { background-color: var(--color-purple); }
+        .btn-primary:hover { background-color: #5d53c6; }
+        .btn-success { background-color: var(--color-green); }
+        .btn-success:hover { background-color: #23a05c; }
+        .btn-danger { background-color: var(--color-red); }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .stat-item {
+            padding: 20px;
+            border-radius: var(--border-radius);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: 100px;
+        }
+        
+        /* Цвета для карточек статистики */
+        #statTotalSalary { background-color: var(--color-red); }
+        #statTotalHours { background-color: var(--color-orange); }
+        #statTotalShifts { background-color: var(--color-blue); }
+        #statTotalDayOff { background-color: var(--color-green); }
+
+
+        .stat-label { color: rgba(255, 255, 255, 0.8); font-size: 0.9em; }
+        .stat-value { font-size: 2.2em; font-weight: 700; color: white; }
+        
+        .week-selector {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .shift-row {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 10px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .shift-row:last-child { border-bottom: none; }
+        
+        .shift-row-label {
+            width: 100px;
+            font-weight: bold;
+        }
+        .time-input-group {
+            display: flex;
+            gap: 5px;
+        }
+        .day-off-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            width: 150px;
+        }
+        
+        /* Профиль и Уведомления */
+        .profile-btn-container {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .profile-dropdown {
+            position: relative;
+        }
+
+        .profile-content {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            width: 300px; 
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: 20px;
+            z-index: 1000;
+            display: none;
+            text-align: center;
+        }
+
+        .profile-content.show {
+            display: block;
+        }
+
+        .profile-avatar {
+            width: 60px;
+            height: 60px;
+            background-color: var(--color-purple);
+            border-radius: 50%;
+            margin: 0 auto 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+        
+        .profile-name {
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .profile-action-btn {
+            display: block;
+            width: 100%;
+            margin-bottom: 10px;
+        }
+        
+        .rate-settings {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #f0f0f0;
+            text-align: left;
+        }
+        .rate-settings input[type="number"], .rate-settings select {
+            width: 100%;
+            padding: 8px;
+            margin-top: 5px;
+            margin-bottom: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        /* Уведомления */
+        #notification {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            padding: 15px 25px;
+            border-radius: 5px;
+            color: white;
+            font-weight: bold;
+            z-index: 1001;
+            display: none;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        .success { background-color: var(--color-green); }
+        .error { background-color: var(--color-red); }
+    </style>
+</head>
+<body>
+    <div id="notification"></div>
+    
+    <div class="profile-btn-container">
+        <div class="profile-dropdown">
+            <button onclick="toggleProfileDropdown()" class="btn btn-primary" style="padding: 8px 12px;">Профиль</button>
+            
+            <div id="profileDropdown" class="profile-content">
+                <div class="profile-avatar">{{ username[0]|upper }}</div>
+                <div class="profile-name">{{ username }}</div>
+
+                <a href="https://t.me/Panjiev_Nurislom" target="_blank" class="btn btn-success profile-action-btn">
+                    Қўллаб қувватлаш
+                </a>
+                <button onclick="setRateMode('actual')" class="btn btn-primary profile-action-btn">
+                    Иш соати (Общий)
+                </button>
+                <button onclick="setRateMode('fixed_8')" class="btn btn-primary profile-action-btn">
+                    Иш соати (8)
+                </button>
+
+                <div id="rateSettings" class="rate-settings" style="display: none;">
+                    <strong>Настройки Зарплаты</strong>
+                    <input type="number" id="hourlyRateInput" placeholder="Ставка в час (сум)" value="{{ hourly_rate }}" min="0">
+                    <input type="hidden" id="calculationModeInput" value="{{ calculation_mode }}"> 
+                    
+                    <button onclick="saveProfileSettings()" class="btn btn-success" style="width: 100%;">Сохранить</button>
+                </div>
+
+                <a href="{{ url_for('logout') }}" class="btn btn-danger profile-action-btn" style="margin-top: 15px;">
+                    Выйти
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-wrapper">
+        <h1>Дашборд Пользователя ({{ username }})</h1>
+
+        <div class="card">
+            <h3>Ввод Недельных Смен</h3>
+            <div class="week-selector">
+                <button id="prevWeekBtn" onclick="changeWeek(-7)" class="btn btn-primary">&lt; Предыдущая Неделя</button>
+                <input type="date" id="startOfWeekDate" onchange="loadWeeklyShifts(this.value)">
+                <button id="nextWeekBtn" onclick="changeWeek(7)" class="btn btn-primary">Следующая Неделя &gt;</button>
+            </div>
+
+            <div id="weeklyShiftsContainer">
+                </div>
+
+            <button id="saveShiftsBtn" onclick="saveWeeklyShifts()" class="btn btn-success" style="width: 100%; margin-top: 20px;">
+                Сохранить Неделю
+            </button>
+        </div>
+
+        <div class="card">
+            <h3>Статистика за Месяц</h3>
+            <div style="margin-bottom: 20px;">
+                <input type="month" id="monthSelector" onchange="loadStats()" value="{{ now.strftime('%Y-%m') }}">
+            </div>
+            
+            <div class="stats-grid">
+                <div class="stat-item" id="statTotalSalary">
+                    <div class="stat-label">Доход за месяц (сум)</div>
+                    <div class="stat-value" id="totalSalaryMonth">{{ stats.total_salary|float|round(2) }}</div>
+                </div>
+                <div class="stat-item" id="statTotalHours">
+                    <div class="stat-label">Рабочее время (ч.)</div>
+                    <div class="stat-value" id="totalHoursMonth">{{ stats.total_hours|float|round(2) }}</div>
+                </div>
+                <div class="stat-item" id="statTotalShifts">
+                    <div class="stat-label">Количество смен</div>
+                    <div class="stat-value" id="totalShifts">{{ stats.total_shifts }}</div>
+                </div>
+                <div class="stat-item" id="statTotalDayOff">
+                    <div class="stat-label">Дни отдыха (кол-во)</div> 
+                    <div class="stat-value" id="totalDayOffHours">{{ stats.total_day_off_count }}</div> 
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const DAYS_OF_WEEK = ["Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота", "Воскресенье"];
+        let currentStartDate;
+        
+        // --- Хелпер для уведомлений (остается прежним) ---
+        function showNotification(message, isSuccess = true) {
+            const notif = document.getElementById('notification');
+            notif.textContent = message;
+            notif.className = ''; 
+            notif.classList.add(isSuccess ? 'success' : 'error');
+            notif.style.display = 'block';
+            
+            setTimeout(() => {
+                notif.style.display = 'none';
+            }, 3000);
+        }
+
+        // --- Логика Профиля (остается прежним) ---
+        function toggleProfileDropdown() {
+            document.getElementById('profileDropdown').classList.toggle('show');
+        }
+
+        function setRateMode(mode) {
+            const settingsDiv = document.getElementById('rateSettings');
+            const modeInput = document.getElementById('calculationModeInput');
+            
+            if (modeInput.value === mode && settingsDiv.style.display !== 'none') {
+                settingsDiv.style.display = 'none';
+                return;
+            }
+
+            modeInput.value = mode;
+            settingsDiv.style.display = 'block';
+        }
+
+        async function saveProfileSettings() {
+            const rate = document.getElementById('hourlyRateInput').value;
+            const mode = document.getElementById('calculationModeInput').value;
+            
+            if (isNaN(parseFloat(rate)) || parseFloat(rate) < 0) {
+                 showNotification('Ставка должна быть положительным числом.', false);
+                 return;
+            }
+
+            try {
+                const response = await fetch('/api/profile', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ hourly_rate: rate, calculation_mode: mode }) 
+                });
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    showNotification(result.message || 'Настройки сохранены!', true);
+                    loadStats(); 
+                    toggleProfileDropdown(); 
+                } else {
+                    showNotification(result.message || 'Ошибка сохранения.', false);
+                }
+            } catch (error) {
+                showNotification('Ошибка связи с сервером при сохранении настроек.', false);
+                console.error('Ошибка при сохранении:', error);
+            }
+        }
+        
+        // --- ИЗМЕНЕНА ЛОГИКА НЕДЕЛЬНОГО ВВОДА ---
+        
+        // --- ИЗМЕНЕНА ФУНКЦИЯ: Корректно определяет начало текущей недели ---
+        function getStartOfWeek(dateStr) {
+            let date;
+            if (dateStr) {
+                date = new Date(dateStr);
+            } else {
+                // Если дата не передана (первая загрузка),
+                // проверяем, не наступил ли уже понедельник 00:00
+                date = new Date();
+                
+                // Если сейчас понедельник 00:00 или позже, показываем текущую неделю.
+                // Если воскресенье, то это еще прошлая неделя.
+                const day = date.getDay(); // 0=Вс, 1=Пн
+                
+                // Если сейчас Воскресенье и уже наступила ночь (23:59), все равно остаемся на текущей неделе
+                // (блокировка сработает только в 00:00)
+            }
+            
+            date.setHours(12, 0, 0, 0); // Устанавливаем в середину дня, чтобы избежать проблем с часовыми поясами
+            
+            const day = date.getDay(); // 0=Вс, 1=Пн, ...
+            const diff = date.getDate() - day + (day === 0 ? -6 : 1); // Вычисляем Понедельник
+            const startOfWeek = new Date(date.setDate(diff));
+            
+            return startOfWeek.toISOString().split('T')[0];
+        }
+
+        // --- КЛЮЧЕВАЯ ИЗМЕНЕНА ФУНКЦИЯ: Проверка, является ли неделя редактируемой ---
+        function isCurrentWeekEditable(startDateStr) {
+            const now = new Date(); // Текущее точное время
+
+            const startOfWeek = new Date(startDateStr);
+            startOfWeek.setHours(0, 0, 0, 0);
+
+            // Время закрытия: 00:00 следующего понедельника
+            const closingTime = new Date(startOfWeek);
+            closingTime.setDate(startOfWeek.getDate() + 7); 
+            closingTime.setHours(0, 0, 0, 0);
+
+            // Разрешено редактировать, если текущее время МЕНЬШЕ, чем время закрытия.
+            return now < closingTime;
+        }
+
+        function changeWeek(days) {
+            const current = new Date(currentStartDate);
+            current.setDate(current.getDate() + days);
+            const newStartDate = getStartOfWeek(current.toISOString().split('T')[0]);
+            loadWeeklyShifts(newStartDate);
+        }
+
+        // --- ИЗМЕНЕНА: Добавление блокировки полей (логика осталась прежней, использует isCurrentWeekEditable) ---
+        function generateShiftRow(dateStr, index, shiftData = {}) {
+            const date = new Date(dateStr);
+            const dayName = DAYS_OF_WEEK[index];
+            const isDayOff = shiftData.is_day_off == 1 || shiftData.is_day_off == true; 
+            const start = shiftData.start_time || '09:00';
+            const end = shiftData.end_time || '18:00';
+            
+            const isEditable = isCurrentWeekEditable(currentStartDate);
+            
+            const checkboxDisabledAttr = isEditable ? '' : 'disabled';
+            const inputDisabledAttr = (!isEditable || isDayOff) ? 'disabled' : '';
+
+            return `
+                <div class="shift-row" data-date="${dateStr}">
+                    <div class="shift-row-label">${dayName} (${dateStr.slice(5)})</div>
+                    
+                    <div class="day-off-checkbox">
+                        <input type="checkbox" id="dayOff-${dateStr}" 
+                               ${isDayOff ? 'checked' : ''} 
+                               ${checkboxDisabledAttr} 
+                               onchange="toggleDayOff('${dateStr}')">
+                        <label for="dayOff-${dateStr}">Дам (Выходной)</label>
+                    </div>
+
+                    <div class="time-input-group">
+                        <input type="time" id="start-${dateStr}" value="${start}" ${inputDisabledAttr}>
+                        -
+                        <input type="time" id="end-${dateStr}" value="${end}" ${inputDisabledAttr}>
+                    </div>
+                </div>
+            `;
+        }
+
+        function toggleDayOff(dateStr) {
+            const checkbox = document.getElementById(`dayOff-${dateStr}`);
+            const startInput = document.getElementById(`start-${dateStr}`);
+            const endInput = document.getElementById(`end-${dateStr}`);
+            
+            if (checkbox.checked) {
+                startInput.disabled = true;
+                endInput.disabled = true;
+                startInput.value = '';
+                endInput.value = '';
+            } else {
+                if (isCurrentWeekEditable(currentStartDate)) { 
+                    startInput.disabled = false;
+                    endInput.disabled = false;
+                }
+            }
+        }
+
+        // --- ИЗМЕНЕНА: Добавление логики блокировки кнопок ---
+        async function loadWeeklyShifts(startDateStr = null) {
+            const startOfWeek = getStartOfWeek(startDateStr);
+            currentStartDate = startOfWeek;
+            
+            document.getElementById('startOfWeekDate').value = startOfWeek;
+            
+            const isEditable = isCurrentWeekEditable(startOfWeek);
+            const saveButton = document.getElementById('saveShiftsBtn');
+            const nextWeekButton = document.getElementById('nextWeekBtn');
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+
+            // 1. Блокировка кнопки сохранения
+            if (isEditable) {
+                saveButton.disabled = false;
+                saveButton.textContent = 'Сохранить Неделю';
+            } else {
+                saveButton.disabled = true;
+                saveButton.textContent = 'Неделя закрыта';
+            }
+
+            // 2. Блокировка кнопки "Следующая неделя" (если она в будущем)
+            // Определяем начало следующей недели
+            const nextStartOfWeek = new Date(new Date(startOfWeek));
+            nextStartOfWeek.setDate(nextStartOfWeek.getDate() + 7);
+            
+            // Если начало следующей недели еще не наступило (т.е. дата больше, чем сегодня)
+            if (nextStartOfWeek.getTime() > today.getTime()) {
+                nextWeekButton.disabled = true;
+            } else {
+                nextWeekButton.disabled = false;
+            }
+
+            // 3. Кнопка "Предыдущая неделя" всегда активна
+            document.getElementById('prevWeekBtn').disabled = false;
+
+            try {
+                const response = await fetch(`/api/shifts/week?start_date=${startOfWeek}`);
+                
+                if (!response.ok) {
+                    throw new Error(`Server error: ${response.status}`);
+                }
+                
+                const result = await response.json();
+                const existingShifts = result.success ? result.shifts : {};
+
+                const container = document.getElementById('weeklyShiftsContainer');
+                container.innerHTML = '';
+                
+                let date = new Date(startOfWeek);
+                for (let i = 0; i < 7; i++) {
+                    const dateStr = date.toISOString().split('T')[0];
+                    const shiftData = existingShifts[dateStr] || {};
+                    container.innerHTML += generateShiftRow(dateStr, i, shiftData);
+                    date.setDate(date.getDate() + 1);
+                }
+            } catch (error) {
+                 showNotification('Ошибка загрузки смен. Проверьте, запущен ли сервер.', false);
+            }
+        }
+        
+        async function saveWeeklyShifts() {
+            if (!isCurrentWeekEditable(currentStartDate)) {
+                showNotification('Нельзя сохранить прошлую неделю. Срок истек.', false);
+                return;
+            }
+
+            const shiftRows = document.querySelectorAll('.shift-row');
+            const dataToSend = [];
+            
+            shiftRows.forEach(row => {
+                const date = row.getAttribute('data-date');
+                const isDayOff = document.getElementById(`dayOff-${date}`).checked;
+                const start = document.getElementById(`start-${date}`).value;
+                const end = document.getElementById(`end-${date}`).value;
+                
+                dataToSend.push({
+                    date: date,
+                    is_day_off: isDayOff,
+                    start_time: isDayOff ? null : (start || null),
+                    end_time: isDayOff ? null : (end || null)
+                });
+            });
+
+            try {
+                const response = await fetch('/api/shifts/week', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(dataToSend)
+                });
+                
+                if (response.status === 403) {
+                    const errorResult = await response.json();
+                    showNotification(errorResult.message || 'Эту неделю нельзя редактировать.', false);
+                    return; 
+                }
+                
+                if (!response.ok) {
+                    throw new Error(`Server error: ${response.status}`);
+                }
+
+                const result = await response.json();
+                if (result.success) {
+                    showNotification(result.message || 'Смены сохранены.', true);
+                    loadWeeklyShifts(currentStartDate); 
+                    loadStats(); 
+                } else {
+                    showNotification('Ошибка при сохранении: ' + result.message, false);
+                }
+            } catch (error) {
+                 showNotification('Ошибка связи с сервером при сохранении смен. Проверьте, запущен ли сервер.', false);
+            }
+        }
+        
+        // --- Логика Статистики (остается прежним) ---
+        async function loadStats() {
+            const monthYear = document.getElementById('monthSelector').value;
+            
+            try {
+                const response = await fetch(`/api/stats?month=${monthYear}`);
+                
+                if (!response.ok) {
+                    throw new Error(`Server error: ${response.status}`);
+                }
+                
+                const result = await response.json();
+
+                if (result.success) {
+                    const stats = result.stats;
+                    document.getElementById('totalSalaryMonth').textContent = `${stats.total_salary.toFixed(2)}`;
+                    document.getElementById('totalHoursMonth').textContent = `${stats.total_hours.toFixed(2)} ч.`;
+                    document.getElementById('totalShifts').textContent = stats.total_shifts;
+                    document.getElementById('totalDayOffHours').textContent = stats.total_day_off_count; 
+                    
+                    document.getElementById('hourlyRateInput').value = stats.hourly_rate;
+                    document.getElementById('calculationModeInput').value = stats.calculation_mode;
+
+                } else {
+                    showNotification('Ошибка загрузки статистики. ' + result.message, false);
+                }
+            } catch (error) {
+                 showNotification('Ошибка связи с сервером при загрузке статистики. Проверьте, запущен ли сервер.', false);
+            }
+        }
+        
+        // --- Инициализация ---
+        window.onload = () => {
+            document.getElementById('startOfWeekDate').value = getStartOfWeek();
+            loadWeeklyShifts();
+            loadStats();
+            
+            window.onclick = function(event) {
+                if (!event.target.matches('.profile-dropdown button')) {
+                    const dropdown = document.getElementById('profileDropdown');
+                    if (dropdown.classList.contains('show')) {
+                        if (!event.target.closest('.profile-content')) {
+                            dropdown.classList.remove('show');
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</body>
+</html>
